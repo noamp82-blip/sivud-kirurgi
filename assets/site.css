@@ -267,3 +267,12 @@ footer a{color:var(--muted);border:0}
 .pink-picker button.sw2{background:#f0aec4 !important}
 .pink-picker button.sw3{background:#e490ab !important}
 .pink-picker button.sw4{background:#d3748f !important}
+
+/* swatch chips v2: solid fill, visible border, clear selected ring */
+.pink-picker button{width:26px;height:26px;border-radius:4px}
+.pink-picker button[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 2px var(--paper)}
+/* header: no collisions between strip labels and nav brand */
+.strip .wrap{gap:18px}
+.strip .wrap>span{white-space:nowrap}
+.nav .brand{white-space:nowrap}
+@media (max-width:640px){.strip .wrap>span:last-child{display:none}}
