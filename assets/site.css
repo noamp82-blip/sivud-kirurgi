@@ -76,7 +76,7 @@ img{max-width:100%}
 .theme-btn{background:none;border:2px solid var(--rule);width:34px;height:34px;cursor:pointer;color:var(--ink);font-size:14px;line-height:1;border-radius:0}
 
 /* hero */
-.hero{padding:54px 0 34px;position:relative;border-bottom:2px solid var(--rule)}
+.hero{padding:54px 20px 34px;position:relative;border-bottom:2px solid var(--rule)}
 .hero .kicker{font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
 .hero h1{
   font-family:var(--display);font-weight:900;margin:0 0 20px;
@@ -292,7 +292,7 @@ html,body{max-width:100%}
   .pink-picker{gap:8px;order:2;margin-inline-start:auto}
   .pink-picker button{width:30px;height:30px}
   .theme-btn{width:36px;height:36px;order:1}
-  .hero{padding:26px 0 22px}
+  .hero{padding:26px 20px 22px}
   .hero h1{font-size:clamp(44px,13.5vw,72px);line-height:.95}
   .hero p{font-size:17.5px;max-width:34ch}
   .dochead h1{font-size:clamp(26px,7.5vw,34px);line-height:1.2}
@@ -308,3 +308,7 @@ html,body{max-width:100%}
   .opt{padding:14px;font-size:17px}
   .totop{inset-inline-end:12px;bottom:12px}
 }
+
+/* .hero also carries .wrap: keep the horizontal padding the hero rule would wipe */
+.hero.wrap{padding-inline:20px}
+@media (max-width:640px){.hero.wrap{padding-inline:16px}}
