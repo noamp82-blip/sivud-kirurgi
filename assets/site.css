@@ -260,3 +260,10 @@ footer a{color:var(--muted);border:0}
   a{color:#000;text-decoration:none;border:0}
   .toc{page-break-after:always}
 }
+
+/* swatch chips: show the actual shade, not the page tint */
+.pink-picker button{background-clip:padding-box}
+.pink-picker button.sw1{background:#f6c9d6 !important}
+.pink-picker button.sw2{background:#f0aec4 !important}
+.pink-picker button.sw3{background:#e490ab !important}
+.pink-picker button.sw4{background:#d3748f !important}
