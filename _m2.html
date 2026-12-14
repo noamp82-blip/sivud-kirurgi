@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8><body><pre id=out>loading</pre><script>
+const q=new URLSearchParams(location.search);const W=+(q.get('w')||390);
+const f=document.createElement('iframe');f.style.cssText='width:'+W+'px;height:844px;border:0';f.src=q.get('p')||'index.html';document.body.appendChild(f);
+f.onload=()=>setTimeout(()=>{const d=f.contentDocument,w=f.contentWindow;
+const h1=d.querySelector('.hero h1'), hero=d.querySelector('.hero'), b=d.body, de=d.documentElement;
+const r=e=>{const x=e.getBoundingClientRect();return {l:Math.round(x.left),r:Math.round(x.right),w:Math.round(x.width)}};
+const res={vw:w.innerWidth,docSW:de.scrollWidth,docCW:de.clientWidth,bodySW:b.scrollWidth,bodyCW:b.clientWidth,
+ heroSW:hero?hero.scrollWidth:null,heroCW:hero?hero.clientWidth:null,
+ hero:hero?r(hero):null,h1:h1?r(h1):null,h1font:h1?getComputedStyle(h1).fontSize:null,
+ toc:(()=>{const t=d.querySelector('.toc');return t?{rect:r(t),sw:t.scrollWidth,cw:t.clientWidth}:null})(),
+ ticker:(()=>{const t=d.querySelector('.ticker');return t?{rect:r(t),sw:t.scrollWidth,cw:t.clientWidth}:null})()};
+document.getElementById('out').textContent=JSON.stringify(res);},1200);
+</script></body>

@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf-8><body><pre id=out>loading</pre><script>
+const q=new URLSearchParams(location.search);
+const W=+(q.get('w')||390);
+const P=q.get('p')||'index.html';
+const f=document.createElement('iframe');f.style.cssText='width:'+W+'px;height:844px;border:0';f.src=P;
+document.body.appendChild(f);
+f.onload=()=>{setTimeout(()=>{
+ const d=f.contentDocument,w=f.contentWindow;
+ const res={w:W,page:P,docScrollW:d.documentElement.scrollWidth,docClientW:d.documentElement.clientWidth,
+  bodyScrollW:d.body.scrollWidth,bodyClientW:d.body.clientWidth,innerW:w.innerWidth};
+ const off=[];d.querySelectorAll('*').forEach(e=>{const r=e.getBoundingClientRect();
+  if(r.width&&(r.right>w.innerWidth+1||r.left<-1)) off.push((e.tagName+'.'+(e.className||'')).slice(0,50)+' L'+Math.round(r.left)+' R'+Math.round(r.right)+' W'+Math.round(r.width));});
+ res.offenders=off.slice(0,14);
+ document.getElementById('out').textContent=JSON.stringify(res);
+},1200);};
+</script></body>
