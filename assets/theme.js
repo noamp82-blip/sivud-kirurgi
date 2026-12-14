@@ -1,5 +1,10 @@
 (function () {
   var KEY = 'sivud-theme';
+  var PINK = 'sivud-pink';
+  var pink = null;
+  try { pink = localStorage.getItem(PINK); } catch (e) {}
+  if (!pink) pink = 'p1';
+  document.documentElement.setAttribute('data-pink', pink);
   function apply(t) {
     if (t) document.documentElement.setAttribute('data-theme', t);
     else document.documentElement.removeAttribute('data-theme');
@@ -19,6 +24,15 @@
       });
       btn.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? '☾' : '☀';
     }
+    document.querySelectorAll('.pink-picker button').forEach(function (b) {
+      var v = b.getAttribute('data-pink');
+      if (v === document.documentElement.getAttribute('data-pink')) b.setAttribute('aria-pressed', 'true');
+      b.addEventListener('click', function () {
+        document.documentElement.setAttribute('data-pink', v);
+        try { localStorage.setItem(PINK, v); } catch (e) {}
+        document.querySelectorAll('.pink-picker button').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+      });
+    });
     // flashcards
     document.querySelectorAll('.flip').forEach(function (el) {
       el.addEventListener('click', function () {
