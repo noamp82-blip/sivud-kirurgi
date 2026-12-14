@@ -58,7 +58,8 @@ img{max-width:100%}
 .pink-picker{display:flex;gap:6px;align-items:center;margin-inline-start:6px}
 .pink-picker button{width:22px;height:22px;border:2px solid var(--rule);cursor:pointer;padding:0}
 .pink-picker button[aria-pressed="true"]{outline:2px solid var(--acc);outline-offset:2px}
-.pink-picker .sw1{background:#fdf2f4}.pink-picker .sw2{background:#fce9ef}.pink-picker .sw3{background:#f9dde7}.pink-picker .sw4{background:#f6d2de}
+.pink-picker button{box-shadow:0 0 0 1px var(--line) inset}
+.pink-picker .sw1{background:#f8dfe6}.pink-picker .sw2{background:#f3c9d8}.pink-picker .sw3{background:#ecb0c4}.pink-picker .sw4{background:#e297ad}
 
 /* strip + nav */
 .strip{border-bottom:1px solid var(--line);background:var(--paper-2)}
