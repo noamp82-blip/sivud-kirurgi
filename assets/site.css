@@ -319,3 +319,11 @@ html,body{max-width:100%}
   .ticker{overflow:hidden}
   .doc, .doc-col{padding-bottom:64px}
 }
+
+/* podcast player */
+.pod{border:2px solid var(--rule);background:var(--paper-2);padding:14px 18px 12px;margin:22px 0}
+.pod .label{font-size:12.5px;letter-spacing:.06em;color:var(--muted);margin-bottom:2px}
+.pod audio{margin:8px 0 4px}
+.pod-meta{margin:0;font-size:13.5px;color:var(--muted)}
+.pod-meta a{color:var(--acc)}
+.ep audio{margin:10px 0 2px}
