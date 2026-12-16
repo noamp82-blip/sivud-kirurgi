@@ -234,10 +234,10 @@
 <rect x="50.0" y="126.8" width="25.0" height="50.0" fill="none" stroke="#0d6b63" stroke-width="1.8"/>
 <line x1="50.0" y1="187.8" x2="150.0" y2="187.8" stroke="#0d6b63" stroke-width="1.5" marker-end="url(#ar)"/>
 <line x1="150.0" y1="187.8" x2="50.0" y2="187.8" stroke="#0d6b63" stroke-width="1.5" marker-end="url(#ar)"/>
-<text x="100.0" y="205.8" font-family="sans-serif" font-size="13" fill="#0d6b63" text-anchor="middle">3 משבצות גדולות</text>
-<text x="450.0" y="20.0" font-family="sans-serif" font-size="15" fill="#1f2a33" direction="rtl">קצב סדיר: סופרים משבצות בין קומפלקס לקומפלקס</text>
-<text x="450.0" y="42.0" font-family="sans-serif" font-size="13" fill="#5a5a5a" direction="rtl">משבצת גדולה = 0.2 שנ׳   ·   משבצת קטנה = 0.04 שנ׳</text>
-<text x="450.0" y="64.0" font-family="sans-serif" font-size="14" fill="#0d6b63" direction="rtl">300 חלקי 3 משבצות גדולות = 100 פעימות בדקה</text>
-<text x="450.0" y="84.0" font-family="sans-serif" font-size="14" fill="#0d6b63" direction="rtl">1500 חלקי 15 משבצות קטנות = 100 פעימות בדקה</text>
-<text x="450.0" y="220.0" font-family="sans-serif" font-size="13" fill="#5a5a5a" direction="rtl">אותה תשובה בשתי הדרכים. בין 3 ל-5 משבצות גדולות נחשב קצב תקין</text>
+<text x="100.0" y="205.8" font-family="sans-serif" font-size="21" fill="#0d6b63" text-anchor="middle">3 משבצות גדולות</text>
+<text x="450.0" y="26.0" font-family="sans-serif" font-size="26" fill="#1f2a33" direction="rtl">קצב סדיר: סופרים משבצות בין קומפלקס לקומפלקס</text>
+<text x="450.0" y="54.0" font-family="sans-serif" font-size="21" fill="#5a5a5a" direction="rtl">משבצת גדולה = 0.2 שנ׳   ·   משבצת קטנה = 0.04 שנ׳</text>
+<text x="450.0" y="82.0" font-family="sans-serif" font-size="24" fill="#0d6b63" direction="rtl">300 חלקי 3 משבצות גדולות = 100 פעימות בדקה</text>
+<text x="450.0" y="108.0" font-family="sans-serif" font-size="24" fill="#0d6b63" direction="rtl">1500 חלקי 15 משבצות קטנות = 100 פעימות בדקה</text>
+<text x="450.0" y="218.0" font-family="sans-serif" font-size="21" fill="#5a5a5a" direction="rtl">אותה תשובה בשתי הדרכים. בין 3 ל-5 משבצות גדולות נחשב קצב תקין</text>
 </svg>
