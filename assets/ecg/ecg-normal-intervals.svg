@@ -234,8 +234,8 @@
 <line x1="388.5" y1="225.5" x2="519.0" y2="225.5" stroke="#7a5aa8" stroke-width="1.6" marker-end="url(#ar)"/><line x1="519.0" y1="225.5" x2="388.5" y2="225.5" stroke="#7a5aa8" stroke-width="1.6" marker-end="url(#ar)"/>
 <text x="447.0" y="221.5" font-family="sans-serif" font-size="13" fill="#7a5aa8" text-anchor="middle">QT</text>
 <text x="380.0" y="28.0" font-family="sans-serif" font-size="20" fill="#1f2a33" text-anchor="middle" direction="rtl">פעימה סדירה אחת: שלושת המרווחים שנמדדים</text>
-<text x="380.0" y="92.0" font-family="sans-serif" font-size="17" fill="#5a5a5a" text-anchor="middle" direction="rtl">P לפני כל QRS, ו-T אחריו</text>
-<text x="380.0" y="256.0" font-family="sans-serif" font-size="18" fill="#0d6b63" text-anchor="middle" direction="rtl">PR תקין: 0.12 עד 0.20 שנ׳</text>
-<text x="380.0" y="282.0" font-family="sans-serif" font-size="18" fill="#b3402f" text-anchor="middle" direction="rtl">QRS תקין: עד 0.12 שנ׳</text>
-<text x="380.0" y="306.0" font-family="sans-serif" font-size="18" fill="#7a5aa8" text-anchor="middle" direction="rtl">QT תקין: 0.35 עד 0.45 שנ׳, תלוי בקצב</text>
+<text x="380.0" y="92.0" font-family="sans-serif" font-size="17" fill="#5a5a5a" text-anchor="middle" direction="rtl">גל <tspan direction="ltr" unicode-bidi="isolate">P</tspan> לפני כל קומפלקס, וגל <tspan direction="ltr" unicode-bidi="isolate">T</tspan> אחריו</text>
+<text x="380.0" y="256.0" font-family="sans-serif" font-size="18" fill="#0d6b63" text-anchor="middle" direction="rtl"><tspan direction="ltr" unicode-bidi="isolate">PR</tspan> תקין: 0.12 עד 0.20 שנ׳</text>
+<text x="380.0" y="282.0" font-family="sans-serif" font-size="18" fill="#b3402f" text-anchor="middle" direction="rtl"><tspan direction="ltr" unicode-bidi="isolate">QRS</tspan> תקין: עד 0.12 שנ׳</text>
+<text x="380.0" y="306.0" font-family="sans-serif" font-size="18" fill="#7a5aa8" text-anchor="middle" direction="rtl"><tspan direction="ltr" unicode-bidi="isolate">QT</tspan> תקין: 0.35 עד 0.45 שנ׳, תלוי בקצב</text>
 </svg>
