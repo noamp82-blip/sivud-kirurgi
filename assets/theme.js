@@ -133,6 +133,40 @@
       var c = window.Sivud.courseOf(a.getAttribute('href'));
       if (c) a.setAttribute('data-course', c);
     });
+    fixStats();
+  }
+
+  /* The generated home page shows "0 סיכומים · 0 שאלות" for some topics.
+     Recount from the real data: lessons linked on the topic page, questions by unit. */
+  function load(src) {
+    return new Promise(function (ok) {
+      var el = document.createElement('script');
+      el.src = src; el.onload = ok; el.onerror = ok;
+      document.head.appendChild(el);
+    });
+  }
+  function fixStats() {
+    var cards = [].filter.call(document.querySelectorAll('.course[href]'), function (a) {
+      var m = a.querySelector('.mono');
+      return m && /^0 /.test(m.textContent.trim());
+    });
+    if (!cards.length) return;
+    Promise.all([load('assets/topics.js'), load('assets/questions.js')]).then(function () {
+      var units = window.TOPIC_UNITS || {}, qs = window.QUESTIONS || window.QUESTION_BANK || [];
+      if (!qs.length) { for (var k in window) { if (/^Q/i.test(k) && Array.isArray(window[k]) && window[k].length > 50 && window[k][0] && window[k][0].q) { qs = window[k]; break; } } }
+      cards.forEach(function (a) {
+        var href = a.getAttribute('href'), key = (href.match(/t\/([^.]+)\.html/) || [])[1];
+        var list = (units[key] || []).map(String);
+        var pre = { med: /^Lpnim-/, pharm: /^Lpharm-/, child: /^Lchild-/ }[key];
+        var nq = qs.filter(function (q) { var u = String(q.u); return list.indexOf(u) > -1 || (pre && pre.test(u)); }).length;
+        var mono = a.querySelector('.mono');
+        fetch(href).then(function (r) { return r.text(); }).then(function (html) {
+          var seen = {}, n = 0, re = /href="[^"]*lesson\/([^"\/]+)\.html"/g, m;
+          while ((m = re.exec(html))) { if (m[1] !== 'index' && !seen[m[1]]) { seen[m[1]] = 1; n++; } }
+          if (n || nq) mono.textContent = n + ' סיכומים · ' + nq + ' שאלות';
+        }).catch(function () { if (nq) mono.textContent = nq + ' שאלות'; });
+      });
+    });
   }
 
   function buildTop() {
