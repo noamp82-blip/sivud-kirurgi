@@ -128,6 +128,19 @@
   }
 
   /* ---- home: colour each topic card by its course; hide stats that read "0 ... 0" ---- */
+  /* site name: "סיעוד" (the generated HTML still says "חדר הסיעוד") */
+  function rename() {
+    var NAME = 'סיעוד';
+    [].forEach.call(document.querySelectorAll('.brand'), function (b) { b.innerHTML = '<span>' + NAME + '</span>'; });
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n, t = [];
+    while ((n = w.nextNode())) if (n.nodeValue.indexOf('חדר הסיעוד') > -1 && !/SCRIPT|STYLE/.test(n.parentNode.nodeName)) t.push(n);
+    t.forEach(function (x) { x.nodeValue = x.nodeValue.replace(/חדר הסיעוד/g, NAME); });
+    [].forEach.call(document.querySelectorAll('h1'), function (h) {
+      if (h.textContent.replace(/\s+/g, ' ').trim() === 'חדר הסיעוד') h.textContent = NAME;
+    });
+    document.title = document.title.replace(/חדר הסיעוד/g, NAME);
+  }
+
   function buildHome() {
     [].forEach.call(document.querySelectorAll('.course[href]'), function (a) {
       var c = window.Sivud.courseOf(a.getAttribute('href'));
@@ -176,6 +189,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
+    rename();
     buildNav();
     buildHome();
     buildTop();
