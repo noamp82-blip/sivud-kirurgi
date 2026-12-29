@@ -449,7 +449,6 @@ select{font-family:inherit;color:var(--ink)}
 .course p{color:var(--ink-2);font-size:15.5px;line-height:1.55}
 .course .mono{margin-top:10px!important;color:var(--c-deep)!important;font-weight:500}
 .course .go{position:absolute;inset-inline-end:20px;top:22px;align-self:auto;color:var(--c-deep);font-size:20px}
-.course[data-hide-stats] .mono{display:none}
 .doors{gap:14px}
 .door{border:1px solid var(--rule);border-radius:var(--r-lg);background:var(--paper-2)}
 .door:hover{background:var(--soft);color:var(--ink)}
