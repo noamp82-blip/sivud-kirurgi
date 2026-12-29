@@ -46,7 +46,19 @@
   })();
   function courseOfUnit(u) { return courseOf(String(u)) || 'surg'; }
 
-  var state = { course: 'all', topic: 'all', unit: 'all', count: 'all' };
+  var state = { course: 'all', topic: 'all', unit: 'all', count: 'all', level: 'all' };
+
+  /* ---- mistakes kept on this device: by the question's text, so a rebuilt question file doesn't mix them up ---- */
+  var MISS = 'sivud-miss';
+  function missed() { try { return JSON.parse(S.get(MISS)) || {}; } catch (e) { return {}; } }
+  function hash(t) { var h = 5381; for (var i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return h.toString(36); }
+  function remember(q, ok) {
+    if (!S.set) return;
+    var m = missed(), k = hash(q.q);
+    if (ok) delete m[k]; else m[k] = 1;
+    S.set(MISS, JSON.stringify(m));
+  }
+  function missedIn(ids) { var m = missed(); return ids.filter(function (i) { return m[hash(Q[i].q)]; }); }
   var run = null;
   var ui = {};
 
@@ -67,15 +79,22 @@
   function short(ut) { var i = String(ut || '').indexOf('·'); return i >= 0 ? ut.slice(i + 1).trim() : (ut || ''); }
 
   /* ---- filtering ---- */
-  function topicUnits(t) { return (TU[t] || []).map(String); }
+  /* topics.js lists units by lecture number; newer units are named after their lesson (Lwound-ripuy),
+     so the topic is also read from the unit's own name */
+  function topicUnits(t) {
+    var out = (TU[t] || []).map(String), re = new RegExp('^L' + (t === 'med' ? 'pnim' : t) + '-');
+    unitOrder.forEach(function (u) { if (re.test(u) && out.indexOf(u) < 0) out.push(u); });
+    return out;
+  }
   function inCourse(q, c) { return c === 'all' || courseOfUnit(q.u) === c; }
-  function pool() {
+  function pool(anyLevel) {
     var out = [];
     var tu = state.topic === 'all' ? null : topicUnits(state.topic);
     Q.forEach(function (q, i) {
       if (!inCourse(q, state.course)) return;
       if (tu && tu.indexOf(String(q.u)) < 0) return;
       if (state.unit !== 'all' && String(q.u) !== state.unit) return;
+      if (!anyLevel && state.level !== 'all' && String(q.level) !== state.level) return;
       out.push(i);
     });
     return out;
@@ -83,7 +102,7 @@
   function countFor(c) { return Q.filter(function (q) { return inCourse(q, c); }).length; }
   function topicsFor(c) {
     if (c !== 'surg') return [];
-    return SURG_TOPIC_KEYS.filter(function (k) { return topicName[k] && topicUnits(k).length; });
+    return SURG_TOPIC_KEYS.filter(function (k) { return topicName[k] && unitsFor(c, k).length; });
   }
   function unitsFor(c, t) {
     var tu = t === 'all' ? null : topicUnits(t);
@@ -162,6 +181,26 @@
     if (state.unit !== 'all' && units.indexOf(state.unit) < 0) state.unit = 'all';
     ui.unit.value = state.unit;
 
+    /* level chips, only where the questions carry a level */
+    var levels = {};
+    pool(true).forEach(function (i) { if (Q[i].level) levels[Q[i].level] = 1; });
+    levels = Object.keys(levels).sort();
+    ui.levelField.hidden = levels.length < 2;
+    if (state.level !== 'all' && (levels.length < 2 || levels.indexOf(state.level) < 0)) state.level = 'all';
+    if (levels.length > 1) {
+      ui.levelBox.innerHTML = '';
+      ui.levelBox.appendChild(chipGroup([['all', 'הכול']].concat(levels.map(function (l) { return [l, 'רמה ' + l]; })), state.level, function (v) {
+        state.level = v;
+        refreshSetup();
+        var on = ui.levelBox.querySelector('[aria-pressed="true"]');
+        if (on) on.focus();
+      }, 'lbl-level'));
+    }
+
+    var miss = missedIn(pool()).length;
+    ui.miss.hidden = !miss;
+    ui.missSub.textContent = nQ(miss) + ' מהבחירה הזאת. תשובה נכונה מורידה מהרשימה';
+
     var n = pool().length;
     ui.info.textContent = n ? 'בבחירה הזאת יש ' + nQ(n) + '.' : 'אין שאלות בבחירה הזאת.';
     ui.practice.disabled = ui.exam.disabled = !n;
@@ -172,6 +211,7 @@
   function showSetup() {
     stopTimer();
     run = null;
+    quiz.setAttribute('data-view', 'setup');
     counter.textContent = 'מה נתרגל?';
     timerEl.textContent = '';
     timerEl.className = 'mono';
@@ -210,6 +250,10 @@
     uf.appendChild(ui.unit);
     setup.appendChild(uf);
 
+    ui.levelBox = el('div');
+    ui.levelField = field('רמת קושי', 'lbl-level', ui.levelBox);
+    setup.appendChild(ui.levelField);
+
     ui.countBox = chipGroup([['all', 'הכול'], ['10', '10'], ['20', '20']], state.count, function (v) { state.count = v; }, 'lbl-count');
     ui.countField = field('כמה שאלות בתרגול', 'lbl-count', ui.countBox);
     setup.appendChild(ui.countField);
@@ -232,6 +276,13 @@
     ui.exam.appendChild(ui.examSub);
     modes.appendChild(ui.practice);
     modes.appendChild(ui.exam);
+    ui.miss = el('button', 'mode alt wide');
+    ui.miss.type = 'button';
+    ui.miss.appendChild(el('strong', '', 'הטעויות שלי'));
+    ui.missSub = el('span');
+    ui.miss.appendChild(ui.missSub);
+    ui.miss.addEventListener('click', function () { start('practice', missedIn(pool()), true); });
+    modes.appendChild(ui.miss);
     setup.appendChild(modes);
     stage.appendChild(setup);
 
@@ -250,6 +301,7 @@
     else if (!takeAll && state.count !== 'all') list = list.slice(0, Number(state.count));
     run = { mode: mode, list: list, i: 0, answers: [], pick: null, locked: false, timer: null };
     timerEl.className = 'mono';
+    quiz.removeAttribute('data-view');
     if (mode === 'exam') {
       var left = 40 * 60;
       var tick = function () {
@@ -303,6 +355,7 @@
   function commit(idx) {
     var id = run.list[run.i], ok = idx === Q[id].c;
     run.answers.push({ id: id, pick: idx, ok: ok });
+    remember(Q[id], ok);
     return ok;
   }
 
@@ -471,8 +524,14 @@
   /* ---- start, with deep links ---- */
   var params = new URLSearchParams(location.search);
   var u = params.get('u'), t = params.get('topic'), mode = params.get('mode');
+  /* a link to a unit that was since split by lesson: use the lesson the reader came from */
+  if (u && !unitLabel[u]) {
+    var slug = (document.referrer.match(/\/lesson\/([^\/]+)\.html/) || [])[1];
+    if (slug && unitLabel['L' + slug]) u = 'L' + slug; else { u = null; mode = null; }
+  }
   if (u && unitLabel[u]) { state.unit = u; state.course = courseOfUnit(u); }
-  else if (t && TU[t]) { state.topic = t; state.course = SURG_TOPIC_KEYS.indexOf(t) >= 0 ? 'surg' : courseOfUnit(topicUnits(t)[0]); }
+  else if (/^(surg|med|pharm|child)$/.test(t)) state.course = t;
+  else if (t && TU[t]) { state.topic = t; state.course = 'surg'; }
   showSetup();
   if (mode === 'practice' || mode === 'exam') start(mode, pool(), false);
 })();
