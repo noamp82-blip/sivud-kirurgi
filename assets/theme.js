@@ -132,8 +132,6 @@
     [].forEach.call(document.querySelectorAll('.course[href]'), function (a) {
       var c = window.Sivud.courseOf(a.getAttribute('href'));
       if (c) a.setAttribute('data-course', c);
-      var mono = a.querySelector('.mono');
-      if (mono && /^0 /.test(mono.textContent.trim())) a.setAttribute('data-hide-stats', '');
     });
   }
 
