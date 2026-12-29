@@ -136,7 +136,7 @@
     while ((n = w.nextNode())) if (n.nodeValue.indexOf('חדר הסיעוד') > -1 && !/SCRIPT|STYLE/.test(n.parentNode.nodeName)) t.push(n);
     t.forEach(function (x) { x.nodeValue = x.nodeValue.replace(/חדר הסיעוד/g, NAME); });
     [].forEach.call(document.querySelectorAll('h1'), function (h) {
-      if (h.textContent.replace(/\s+/g, ' ').trim() === 'חדר הסיעוד') h.textContent = NAME;
+      if (h.textContent.replace(/\s+/g, '') === 'חדרהסיעוד') h.textContent = NAME;
     });
     document.title = document.title.replace(/חדר הסיעוד/g, NAME);
   }
