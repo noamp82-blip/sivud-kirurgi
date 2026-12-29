@@ -13,10 +13,10 @@
   window.Sivud.set = set;
 
   /* ---- course colour: one of surg / med / pharm / child (anything else stays neutral) ---- */
-  var SURG_TOPICS = /\/t\/(ortho|wound|uro|breast|or|surg)\.html/;
+  var SURG_TOPICS = /(^|\/)t\/(ortho|wound|uro|breast|or|surg)\.html/;
   window.Sivud.courseOf = function (s) {
     s = String(s || '');
-    if (/pnim|Lpnim|\/t\/med\.html|^med$/.test(s)) return 'med';
+    if (/pnim|Lpnim|(^|\/)t\/med\.html|^med$/.test(s)) return 'med';
     if (/pharm|Lpharm/.test(s)) return 'pharm';
     if (/child|Lchild/.test(s)) return 'child';
     if (/sivud|Lsivud|^\d+$|^(ortho|wound|uro|breast|or|surg)$/.test(s) || SURG_TOPICS.test(s)) return 'surg';
@@ -27,7 +27,7 @@
   if (/\/pnim\//.test(path)) here = 'med';
   else if (/\/pharm\//.test(path)) here = 'pharm';
   else if (/\/child\//.test(path)) here = 'child';
-  else if (/\/t\/med\.html/.test(path)) here = 'med';
+  else if (/(^|\/)t\/med\.html/.test(path)) here = 'med';
   else if (/\/t\/pharm\.html/.test(path)) here = 'pharm';
   else if (/\/t\/child\.html/.test(path)) here = 'child';
   else if (SURG_TOPICS.test(path)) here = 'surg';
