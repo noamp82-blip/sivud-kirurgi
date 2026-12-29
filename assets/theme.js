@@ -1,42 +1,155 @@
+/* חדר הסיעוד: shared chrome and preferences.
+   Loaded in <head> on every page, so the saved look is applied before first paint.
+   Sets the course colour (from the URL), builds the menu and display settings
+   from the links already in the page's nav, and keeps the flashcard flip. */
 (function () {
-  var KEY = 'sivud-theme';
-  var PINK = 'sivud-pink';
-  var pink = null;
-  try { pink = localStorage.getItem(PINK); } catch (e) {}
-  if (!pink) pink = 'p1';
-  document.documentElement.setAttribute('data-pink', pink);
-  function apply(t) {
-    if (t) document.documentElement.setAttribute('data-theme', t);
-    else document.documentElement.removeAttribute('data-theme');
+  'use strict';
+  var root = document.documentElement;
+  var KEY = 'sivud-theme', FS = 'sivud-fs';
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  window.Sivud = window.Sivud || {};
+  window.Sivud.get = get;
+  window.Sivud.set = set;
+
+  /* ---- course colour: one of surg / med / pharm / child (anything else stays neutral) ---- */
+  var SURG_TOPICS = /(^|\/)t\/(ortho|wound|uro|breast|or|surg)\.html/;
+  window.Sivud.courseOf = function (s) {
+    s = String(s || '');
+    if (/pnim|Lpnim|(^|\/)t\/med\.html|^med$/.test(s)) return 'med';
+    if (/pharm|Lpharm/.test(s)) return 'pharm';
+    if (/child|Lchild/.test(s)) return 'child';
+    if (/sivud|Lsivud|^\d+$|^(ortho|wound|uro|breast|or|surg)$/.test(s) || SURG_TOPICS.test(s)) return 'surg';
+    return '';
+  };
+  var path = location.pathname;
+  var here = '';
+  if (/\/pnim\//.test(path)) here = 'med';
+  else if (/\/pharm\//.test(path)) here = 'pharm';
+  else if (/\/child\//.test(path)) here = 'child';
+  else if (/(^|\/)t\/med\.html/.test(path)) here = 'med';
+  else if (/\/t\/pharm\.html/.test(path)) here = 'pharm';
+  else if (/\/t\/child\.html/.test(path)) here = 'child';
+  else if (SURG_TOPICS.test(path)) here = 'surg';
+  else if (/\/sivud\/(sikumim|limud|lesson|harzaot|podcast)\//.test(path)) here = 'surg';
+  /* lesson pages carry their course in the file name (pnim-*, pharm-*, child-*) */
+  var m = path.match(/\/lesson\/(pnim|pharm|child)-/);
+  if (m) here = m[1] === 'pnim' ? 'med' : m[1];
+  if (here) root.setAttribute('data-course', here);
+
+  /* ---- saved look ---- */
+  root.removeAttribute('data-pink');
+  if (get(KEY) === 'dark') root.setAttribute('data-theme', 'dark');
+  var fontStep = get(FS) || '0';
+  root.setAttribute('data-fs', fontStep);
+
+  function el(tag, cls, txt) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt != null) e.textContent = txt;
+    return e;
   }
-  var saved = null;
-  try { saved = localStorage.getItem(KEY); } catch (e) {}
-  if (saved) apply(saved);
-  document.addEventListener('DOMContentLoaded', function () {
-    var btn = document.querySelector('.theme-btn');
-    if (btn) {
-      btn.addEventListener('click', function () {
-        var cur = document.documentElement.getAttribute('data-theme');
-        var next = cur === 'dark' ? 'light' : 'dark';
-        apply(next);
-        try { localStorage.setItem(KEY, next); } catch (e) {}
-        btn.textContent = next === 'dark' ? '☾' : '☀';
-      });
-      btn.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? '☾' : '☀';
-    }
-    document.querySelectorAll('.pink-picker button').forEach(function (b) {
-      var v = b.getAttribute('data-pink');
-      if (v === document.documentElement.getAttribute('data-pink')) b.setAttribute('aria-pressed', 'true');
+  var ICON_SLIDERS = '<svg class="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10"/><circle cx="15" cy="6" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="17" cy="18" r="2.2"/></svg>';
+  var ICON_MENU = '<svg class="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+
+  function seg(options, current, onPick, labels) {
+    var box = el('div', 'seg');
+    box.setAttribute('role', 'group');
+    options.forEach(function (o, i) {
+      var b = el('button', o[2] || '', o[1]);
+      b.type = 'button';
+      if (labels && labels[i]) b.setAttribute('aria-label', labels[i]);
+      b.setAttribute('aria-pressed', String(o[0] === current));
       b.addEventListener('click', function () {
-        document.documentElement.setAttribute('data-pink', v);
-        try { localStorage.setItem(PINK, v); } catch (e) {}
-        document.querySelectorAll('.pink-picker button').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+        [].forEach.call(box.children, function (x) { x.setAttribute('aria-pressed', 'false'); });
+        b.setAttribute('aria-pressed', 'true');
+        onPick(o[0]);
       });
+      box.appendChild(b);
     });
-    // flashcards
-    document.querySelectorAll('.flip').forEach(function (el) {
-      el.addEventListener('click', function () {
-        el.setAttribute('data-open', el.getAttribute('data-open') === '1' ? '0' : '1');
+    return box;
+  }
+  function row(label, node) {
+    var r = el('div', 'srow');
+    r.appendChild(el('span', 'slabel', label));
+    r.appendChild(node);
+    return r;
+  }
+
+  function buildNav() {
+    var wrap = document.querySelector('.nav .wrap');
+    var links = document.querySelector('.nav .links');
+    if (!wrap) return;
+    var tools = el('div', 'nav-tools');
+    var btn = el('button', 'nav-btn');
+    btn.type = 'button';
+    btn.setAttribute('aria-label', 'תפריט והגדרות תצוגה');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.innerHTML = ICON_SLIDERS + ICON_MENU;
+    var menu = el('div', 'menu');
+    menu.hidden = true;
+
+    var list = el('nav', 'menu-links');
+    list.setAttribute('aria-label', 'ניווט ראשי');
+    if (links) {
+      [].forEach.call(links.querySelectorAll(':scope > a'), function (a) {
+        var c = window.Sivud.courseOf(a.getAttribute('href'));
+        if (c) a.setAttribute('data-course', c);
+        var copy = a.cloneNode(true);
+        copy.removeAttribute('class');
+        list.appendChild(copy);
+      });
+    }
+    menu.appendChild(list);
+
+    var theme = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    menu.appendChild(row('מצב תצוגה', seg([['light', 'בהיר'], ['dark', 'כהה']], theme, function (v) {
+      if (v === 'dark') root.setAttribute('data-theme', 'dark'); else root.removeAttribute('data-theme');
+      set(KEY, v);
+    })));
+    menu.appendChild(row('גודל טקסט', seg([['0', 'א', 'a1'], ['1', 'א', 'a2'], ['2', 'א', 'a3']], fontStep, function (v) {
+      root.setAttribute('data-fs', v);
+      set(FS, v);
+    }, ['טקסט רגיל', 'טקסט גדול', 'טקסט גדול מאוד'])));
+
+    function close() { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
+    btn.addEventListener('click', function () {
+      var open = menu.hidden;
+      menu.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+    });
+    document.addEventListener('click', function (e) { if (!tools.contains(e.target)) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { close(); btn.focus(); } });
+
+    tools.appendChild(btn);
+    tools.appendChild(menu);
+    wrap.appendChild(tools);
+    [].forEach.call(document.querySelectorAll('.nav .pink-picker, .nav .theme-btn'), function (n) { n.parentNode.removeChild(n); });
+  }
+
+  /* ---- home: colour each topic card by its course; hide stats that read "0 ... 0" ---- */
+  function buildHome() {
+    [].forEach.call(document.querySelectorAll('.course[href]'), function (a) {
+      var c = window.Sivud.courseOf(a.getAttribute('href'));
+      if (c) a.setAttribute('data-course', c);
+      var mono = a.querySelector('.mono');
+      if (mono && /^0 /.test(mono.textContent.trim())) a.setAttribute('data-hide-stats', '');
+    });
+  }
+
+  function buildTop() {
+    var t = document.querySelector('.totop');
+    if (!t) return;
+    t.addEventListener('click', function (e) { e.preventDefault(); window.scrollTo({ top: 0 }); });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    buildNav();
+    buildHome();
+    buildTop();
+    [].forEach.call(document.querySelectorAll('.flip'), function (c) {
+      c.addEventListener('click', function () {
+        c.setAttribute('data-open', c.getAttribute('data-open') === '1' ? '0' : '1');
       });
     });
   });
