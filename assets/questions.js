@@ -8860,7 +8860,7 @@ window.QUESTIONS=[
 "e": "חזרה על ספירומטריה אחרי ונטולין מראה אם יש שיפור — כלומר רכיב הפיך של החסימה, שמשפיע על הטיפול.",
 "src": "../../sivud/lesson/pnim-copd.html",
 "lesson": "pnim-copd",
-"level": 3
+"level": 2
 },
 {
 "u": "Lpnim-copd",
